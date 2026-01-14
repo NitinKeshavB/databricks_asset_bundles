@@ -1,0 +1,25 @@
+resources:
+  pipelines:
+    pipeline_dlt_pattern_load:
+      name: dlt-pattern-load
+      configuration:
+        pipelines.source_table: src_catalog.schema.src_table
+        pipelines.keys: id
+        pipelines.target_table: target_table_name
+        pipelines.sequence_by: _commit_version
+        pipelines.delete_expr: _change_type = 'delete'
+        pipelines.scd_type: 2
+      clusters:
+        - label: default
+          node_type_id: Standard_D4s_v3
+          autoscale:
+            min_workers: 1
+            max_workers: 2
+            mode: ENHANCED
+      libraries:
+        - glob:
+            include: ../citibike_etl/dlt/pattern/**
+      schema: 03_gold
+      catalog: citibike_dev
+      root_path: ../citibike_etl/dlt/pattern/
+      development: "${var.dev_flag}"
